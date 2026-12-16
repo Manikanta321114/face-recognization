@@ -1,89 +1,83 @@
-# AI-Based Smart Event Entry Management System
+# AI-Based Smart Event Entry & Facial Recognition Attendance System
 
-A modern, full-stack event management platform built with React, FastAPI, and MySQL. This project provides a clean base for managing user registrations and event attendances, specifically structured to be extended with an AI Facial Recognition attendance system in the future.
+<p align="center">
+  <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React"/>
+  <img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI"/>
+  <img src="https://img.shields.io/badge/DeepFace-OpenFace-8B5CF6?style=for-the-badge" alt="DeepFace"/>
+  <img src="https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV"/>
+  <img src="https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white" alt="SQLAlchemy"/>
+  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS"/>
+</p>
 
-## Tech Stack
-- **Frontend:** React.js, Vite, Tailwind CSS, Lucide React
-- **Backend:** FastAPI, SQLAlchemy, PyJWT, Passlib (Python)
-- **Database:** MySQL
-
-## Features
-- 🔐 Secure JWT Authentication (Login/Signup)
-- 👤 Role-based Access (Admin vs. Regular Users)
-- 📅 Event Management (CRUD operations for Admins)
-- 🎫 Event Registration (For Users)
-- ✔️ Manual Attendance Tracking (Prepared for AI hook)
-- 🎨 Modern Dark-Mode UI (Glassmorphism, Responsive)
+<p align="center">
+  <strong>Full-stack event entry and attendance verification platform combining webcam facial embedding registration, real-time DeepFace matching, event management, and role-based JWT authentication.</strong>
+</p>
 
 ---
 
-## Prerequisites
-- Node.js (v18+)
-- Python (v3.9+)
-- MySQL Server running locally
+## ✨ Key Implemented Features
+
+* **Facial Embedding Registration (`POST /api/face/register`):** Captures a user's face via `react-webcam`, detects & aligns faces using OpenCV (`detector_backend="opencv"`), extracts `OpenFace` embeddings via DeepFace, rejects missing or multi-face captures, and stores JSON-serialized embeddings in `FaceData`.
+* **Live Webcam Face Verification (`POST /api/face/verify`):** Admin scanner (`FaceScanner.jsx`) extracts live facial embeddings and matches them against registered user embeddings via cosine distance (`scipy.spatial.distance.cosine`) to verify entry and log attendance.
+* **Role-Based JWT Auth:** Separate Admin and User dashboards protected by `python-jose` JWT tokens and `passlib[bcrypt]` password hashing.
+* **Event & Attendance Management:** Admin CRUD event creation (`/api/events`), user event registration, and manual + facial attendance records (`/api/attendance`).
+* **Flexible Database Support:** Uses `DATABASE_URL` environment variable supporting both MySQL (`pymysql` + `database/schema.sql`) and SQLite local fallback (`sqlite:///./smart_event.db`).
 
 ---
 
-## 1. Database Setup (MySQL)
+## 🛠️ Tech Stack
 
-1. Open your MySQL client (e.g., MySQL Workbench, phpMyAdmin, or CLI).
-2. Execute the provided `database/schema.sql` script to create the database (`smart_event_db`), tables, and insert dummy data.
-3. The dummy data includes:
-   - **Admin User:** `admin@event.com` / `admin123`
-   - **Regular User:** `user@event.com` / `user123`
-
----
-
-## 2. Backend Setup (FastAPI)
-
-1. Open a terminal and navigate to the `backend` directory:
-   ```bash
-   cd backend
-   ```
-2. Create a virtual environment (optional but recommended):
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows use: venv\Scripts\activate
-   ```
-3. Install the dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Check the `.env` file and ensure `DATABASE_URL` matches your local MySQL credentials:
-   ```env
-   DATABASE_URL=mysql+pymysql://root:root@localhost:3306/smart_event_db
-   ```
-5. Start the backend server:
-   ```bash
-   uvicorn main:app --reload
-   ```
-   *The API will be running at `http://127.0.0.1:8000`*
+* **Frontend (`frontend/`):** React 18, Vite, Tailwind CSS, Lucide React, React Router DOM v6, Axios, `react-webcam`
+* **Backend (`backend/`):** FastAPI, Uvicorn, SQLAlchemy, Pydantic, `python-jose[cryptography]`, `passlib[bcrypt]`
+* **Computer Vision / AI:** `deepface` (`OpenFace` model), `opencv-python-headless`, `tf-keras`, `scipy`, `numpy`
+* **Database:** MySQL (`database/schema.sql`) or SQLite
 
 ---
 
-## 3. Frontend Setup (React + Vite)
+## 💻 Local Setup & Installation
 
-1. Open a new terminal window and navigate to the `frontend` directory:
-   ```bash
-   cd frontend
-   ```
-2. Install the dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
-   *The app will be running at `http://localhost:5173`*
+### 1. Clone the repository
+```bash
+git clone https://github.com/Manikanta321114/face-recognization.git
+cd face-recognization
+```
+
+### 2. Database Setup (Optional MySQL — or use SQLite default)
+- To use MySQL, run `database/schema.sql` in MySQL Workbench / CLI to initialize `smart_event_db`.
+- Set `DATABASE_URL` and a strong `SECRET_KEY` inside `backend/.env` (never commit production secrets).
+
+### 3. Backend Setup (FastAPI)
+```bash
+cd backend
+python -m venv venv
+# Windows: venv\Scripts\activate | macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # Configure DATABASE_URL and strong SECRET_KEY
+uvicorn main:app --reload --port 8000
+```
+
+### 4. Frontend Setup (React + Vite)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173`.
 
 ---
 
-## AI Face Recognition
-The system now includes complete AI Face Recognition running locally using `DeepFace`.
-- **Face Registration**: Users can register their faces via their webcam. The system extracts a facial embedding using `Facenet` and stores it locally.
-- **Kiosk Scanner**: Admins can launch an AI Kiosk for any event. The kiosk scans incoming faces via webcam, compares the live embedding with registered embeddings using Cosine Similarity, and automatically grants access and marks attendance if the user is registered for the event.
+## 📁 Project Structure
 
-## Troubleshooting
-- If you face a `ValueError: password cannot be longer than 72 bytes`, it means `bcrypt` is too new. Run `pip install "bcrypt<4.0.0"`.
-- DeepFace might download the `Facenet` weights (around ~90MB) on the very first scan. Subsequent scans will be much faster.
+```text
+face-recognization/
+├── backend/
+│   ├── main.py              # FastAPI app & CORS router registration
+│   ├── auth.py              # JWT & bcrypt authentication helpers
+│   ├── database.py          # SQLAlchemy MySQL / SQLite connection
+│   ├── models.py            # User, Event, EventRegistration, Attendance, FaceData
+│   └── routes/              # users, events, attendance, face (DeepFace)
+├── database/
+│   └── schema.sql           # MySQL schema & seed structure
+└── frontend/
+    └── src/pages/           # Landing, Login, Register, User/Admin Dashboards, FaceRegistration, FaceScanner
+```
